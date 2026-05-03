@@ -1,98 +1,177 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+type HabitItem = {
+  id: string;
+  title: string;
+  done: boolean;
+};
 
-export default function HomeScreen() {
+const starterHabits: HabitItem[] = [
+  { id: "1", title: "Read 10 pages of a book", done: true },
+  { id: "2", title: "Meditated for 5 minutes", done: true },
+  { id: "3", title: "Had fruit for breakfast", done: false },
+  { id: "4", title: "Had a healthy lunch", done: false },
+  { id: "5", title: "Went for a run", done: false },
+  { id: "6", title: "Went to bed before 10PM", done: false },
+];
+
+const Index = () => {
+  const [habits, setHabits] = React.useState(starterHabits);
+
+  const toggleHabit = React.useCallback((id: string) => {
+    setHabits((currentHabits) =>
+      currentHabits.map((habit) =>
+        habit.id === id ? { ...habit, done: !habit.done } : habit,
+      ),
+    );
+  }, []);
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+      <View style={styles.card}>
+        <View style={styles.header}>
+          <Text style={styles.dateLabel}>Monday, August 2</Text>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>S</Text>
+          </View>
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <View style={styles.content}>
+          <Text style={styles.heading}>Today, I have:</Text>
+
+          <View style={styles.habitsList}>
+            {habits.map((habit) => (
+              <View key={habit.id} style={styles.habitRow}>
+                <Text style={styles.habitText}>{habit.title}</Text>
+
+                <Pressable
+                  onPress={() => toggleHabit(habit.id)}
+                  hitSlop={6}
+                  style={[styles.checkbox, habit.done && styles.checkboxDone]}
+                >
+                  {habit.done ? (
+                    <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                  ) : null}
+                </Pressable>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.addTaskRow}>
+            <Text style={styles.addTaskText}>Add new task</Text>
+            <View style={styles.addTaskButton}>
+              <Ionicons name="add" size={12} color="#FFFFFF" />
+            </View>
+          </View>
+        </View>
+      </View>
+    </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  screen: {
+    flex: 1,
+    backgroundColor: "#5C3D96",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  card: {
+    flex: 1,
+    backgroundColor: "#5C3D96",
+    overflow: "hidden",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  header: {
+    backgroundColor: "#5C3D96",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    paddingBottom: 24,
+  },
+  dateLabel: {
+    color: "#FFFFFF",
+    fontSize: 24,
+    lineHeight: 34,
+    flex: 1,
+    marginRight: 12,
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "#7E63BA",
+    borderWidth: 2,
+    borderColor: "#9A84CF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  content: {
+    flex: 1,
+    padding: 28,
+    backgroundColor: "#fff",
+    borderRadius: 22,
+  },
+  heading: {
+    fontSize: 44,
+    lineHeight: 52,
+    color: "#3F3562",
+    fontWeight: "700",
+    marginBottom: 16,
+  },
+  habitsList: {
+    gap: 14,
+  },
+  habitRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 14,
+  },
+  habitText: {
+    flex: 1,
+    color: "#4E4D69",
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: "500",
+  },
+  checkbox: {
+    width: 26,
+    height: 26,
+    borderRadius: 7,
+    backgroundColor: "#DCD0EF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkboxDone: {
+    backgroundColor: "#B7A0DD",
+  },
+  addTaskRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 18,
+  },
+  addTaskText: {
+    color: "#B39DDB",
+    fontSize: 22,
+    fontWeight: "600",
+  },
+  addTaskButton: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    backgroundColor: "#B7A0DD",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
+
+export default Index;
